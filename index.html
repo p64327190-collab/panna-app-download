@@ -1,141 +1,142 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFSika Communication — Retailer App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    p {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+      margin: 0 0 22px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+    .note {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var isFallback = params.get("download") === "1";
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      // Detect embedded Android WebView (; wv) vs Chrome / Chrome Custom Tabs
+      var isWebView = /;\s*wv\)/i.test(ua);
 
-<title>Retailer App - Panna</title>
+      // Android Chrome / Custom Tabs Intent URI:
+      // 1. Checks if com.rony.distributor is installed on the phone.
+      // 2. If installed: opens Retailer App directly via ifsika://pay.
+      // 3. If NOT installed: automatically falls back to S.browser_fallback_url (this Download Page with ?download=1).
+      var fallbackUrl = "https://p64327190-collab.github.io/panna-app-download/?download=1";
+      var androidIntentUrl =
+        "intent://pay#Intent;" +
+        "scheme=ifsika;" +
+        "package=com.rony.distributor;" +
+        "S.browser_fallback_url=" + encodeURIComponent(fallbackUrl) + ";" +
+        "end";
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+      if (isAndroid && !isFallback && !isWebView) {
+        var leftPage = false;
+        var markLeft = function () { leftPage = true; };
+        window.addEventListener("pagehide", markLeft, { once: true });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) markLeft();
+        });
 
-body {
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #101d38, #1765a5);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
+        window.location.replace(androidIntentUrl);
 
-.container {
-    width: 100%;
-    max-width: 420px;
-    background: white;
-    border-radius: 25px;
-    padding: 35px 25px;
-    text-align: center;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-}
-
-.logo {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 20px;
-    background: #1765a5;
-    border-radius: 25px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 45px;
-    font-weight: bold;
-}
-
-h1 {
-    color: #17345c;
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    color: #666;
-    font-size: 15px;
-    margin-bottom: 25px;
-}
-
-.version {
-    background: #eef5ff;
-    color: #1765a5;
-    display: inline-block;
-    padding: 9px 18px;
-    border-radius: 20px;
-    margin-bottom: 25px;
-    font-size: 13px;
-}
-
-.download-btn {
-    display: block;
-    background: #087c45;
-    color: white;
-    text-decoration: none;
-    padding: 17px;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-
-.download-btn:hover {
-    background: #056438;
-}
-
-.info {
-    margin-top: 22px;
-    color: #777;
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-footer {
-    margin-top: 30px;
-    color: #999;
-    font-size: 12px;
-}
-</style>
+        // Safety fallback if browser neither launches app nor follows S.browser_fallback_url
+        setTimeout(function () {
+          if (!leftPage && !document.hidden) {
+            window.location.replace(fallbackUrl);
+          }
+        }, 1800);
+      }
+    })();
+  </script>
 </head>
-
 <body>
-
-<div class="container">
-
-    <div class="logo">R</div>
-
-    <h1>RETAILER APP</h1>
-
-    <p class="subtitle">
-        Panna Retailer App
+  <div class="card">
+    <div class="badge">IFSika Communication</div>
+    <h1>Retailer App</h1>
+    <p id="status-text">
+      If the Retailer App is already installed on your phone, tap <strong>Open Retailer App</strong> to pay your dues.
+      Otherwise, download and install the latest APK below.
     </p>
 
-    <div class="version">
-        Latest Version
-    </div>
-
-    <a class="download-btn"
-       href="https://github.com/YOUR-GITHUB-USERNAME/panna-app-download/releases/latest"
-       target="_blank">
-       ⬇ Download APK
+    <a
+      class="btn btn-primary"
+      href="intent://pay#Intent;scheme=ifsika;package=com.rony.distributor;S.browser_fallback_url=https%3A%2F%2Fp64327190-collab.github.io%2Fpanna-app-download%2F%3Fdownload%3D1;end"
+    >
+      Open Retailer App (PAY NOW)
     </a>
 
-    <div class="info">
-        Official Panna Retailer Application<br>
-        Download the latest version.<br>
-        Fast • Secure • Easy to Use
+    <a
+      class="btn btn-secondary"
+      href="https://github.com/p64327190-collab/panna-app-download/releases/latest/download/app-release.apk"
+    >
+      Download Retailer App APK
+    </a>
+
+    <div class="note">
+      Need help? Contact IFSika Communication Distributor support.
     </div>
-
-    <footer>
-        © 2026 Panna Retailer App
-        <br>
-        All Rights Reserved
-    </footer>
-
-</div>
-
+  </div>
 </body>
 </html>
